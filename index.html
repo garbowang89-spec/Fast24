@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>算24点 · PVP</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Nunito',sans-serif;background:#C9A84C}
+.scr{display:none;position:fixed;inset:0;overflow:hidden}
+.scr.on{display:flex}
+
+/* ── HOME ── */
+#sHome{background:linear-gradient(150deg,#FFF8ED,#FFE090);align-items:center;justify-content:center}
+.hCard{background:#fff;border-radius:28px;padding:40px 44px;width:380px;text-align:center;box-shadow:0 12px 48px rgba(150,100,0,.18)}
+.logo{font-family:'Fredoka One',cursive;font-size:58px;color:#B87800;line-height:1;margin-bottom:4px}
+.logo em{color:#E04040;font-style:normal}
+.logoSub{color:#8B6A20;font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:26px}
+.hi{width:100%;padding:11px 16px;border:2px solid #E8D5A0;border-radius:14px;font-size:15px;font-family:inherit;background:#FFFDF7;color:#1A1200;margin-bottom:10px}
+.hi:focus{outline:none;border-color:#E5A020}
+.hi::placeholder{color:#B8A070}
+.b{display:block;width:100%;padding:13px;border:none;border-radius:14px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;margin-bottom:9px;transition:transform .12s,filter .12s}
+.b:active{transform:scale(.97)}
+.bA{background:#F5A623;color:#fff;box-shadow:0 4px 0 #C27A00}.bA:hover{filter:brightness(1.07)}
+.bB{background:#00C9A7;color:#fff;box-shadow:0 4px 0 #009980}.bB:hover{filter:brightness(1.07)}
+.bC{background:transparent;color:#8B6A20;border:2px solid #E8D5A0}.bC:hover{background:#FFF8ED}
+.dvd{display:flex;align-items:center;gap:10px;margin:10px 0;color:#C0A870;font-size:11px}
+.dvd::before,.dvd::after{content:'';flex:1;height:1px;background:#E8D5A0}
+
+/* ── OFFLINE SETUP ── */
+#sOff{background:linear-gradient(150deg,#FFF8ED,#FFE090);align-items:center;justify-content:center}
+.oCard{background:#fff;border-radius:28px;padding:36px 40px;width:400px;box-shadow:0 12px 48px rgba(150,100,0,.18)}
+.oT{font-family:'Fredoka One',cursive;font-size:28px;color:#B87800;text-align:center;margin-bottom:6px}
+.oS{color:#8B6A20;font-size:13px;text-align:center;margin-bottom:18px}
+.oRow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.oNum{width:30px;height:30px;border-radius:50%;background:#F5A623;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dBtn{width:100%;background:none;border:2px dashed #E8D5A0;border-radius:12px;padding:9px;color:#B8A070;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:14px}
+.dBtn:hover{border-color:#F5A623;color:#B87800}
+
+/* ── ONLINE LOBBY ── */
+#sLob{background:#FFF8ED;flex-direction:column}
+.lbHead{background:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #E8D5A0;flex-shrink:0}
+.lbCode{font-family:'Fredoka One',cursive;font-size:26px;color:#B87800;letter-spacing:3px}
+.lbBody{flex:1;padding:14px;display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+.lSlot{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#fff;border-radius:14px;border:2px solid #E8D5A0}
+.lSlot.me{border-color:#F5A623;background:#FFFBEE}
+.lSlot.sim{border-color:#00C9A7;background:#EDFAF7}
+.lSlot.emp{border-style:dashed;opacity:.5}
+.lAv{width:44px;height:44px;border-radius:50%;background:#FFF0C0;font-size:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lInf{flex:1}
+.lNm{font-weight:800;font-size:14px;color:#1A1200}
+.lPo{font-size:11px;color:#8B6A20}
+.badge{padding:3px 10px;border-radius:16px;font-size:11px;font-weight:800}
+.bdgG{background:#22C55E;color:#fff}
+.bdgN{background:#E8D5A0;color:#8B6A20}
+.scB{background:#F5A623;color:#fff;padding:3px 9px;border-radius:16px;font-size:12px;font-weight:800}
+
+/* ── GAME ── */
+#sGame{flex-direction:column;background:#C9A84C;position:relative}
+.gBar{background:rgba(0,0,0,.26);padding:7px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:10}
+.gBarMsg{color:#fff;font-size:13px;font-weight:800}
+.gBarR{display:flex;align-items:center;gap:7px}
+.gRound{color:rgba(255,255,255,.75);font-size:12px;font-weight:700}
+.gSBtn{background:rgba(255,255,255,.18);border:none;border-radius:8px;padding:4px 10px;color:#fff;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer}
+.gSBtn:hover{background:rgba(255,255,255,.28)}
+
+/* TABLE GRID — 3 rows × 3 cols */
+.gTable{flex:1;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);grid-template-columns:auto 1fr auto;gap:8px;padding:8px;min-height:0;overflow:hidden}
+.zTop{grid-column:1/4;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding-bottom:3px}
+.zL{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.zC{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center}
+.zR{grid-column:3;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.zBot{grid-column:1/4;grid-row:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding-top:3px}
+.emSl{background:rgba(255,255,255,.16);border:2px dashed rgba(255,255,255,.38);border-radius:14px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:12px;font-weight:700;padding:10px 20px}
+
+/* PLAYER HEAD */
+.pH{display:flex;align-items:center;gap:7px;padding:5px 12px;background:rgba(255,255,255,.84);border-radius:12px;white-space:nowrap}
+.pH.me{background:rgba(255,248,200,.95);border:2px solid #F5A623}
+.pAv{width:32px;height:32px;border-radius:50%;background:#FFF0C0;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pNm{font-size:12px;font-weight:800;color:#1A1200}
+.pSc{font-size:11px;font-weight:800;color:#B87800}
+.guTag{font-size:10px;font-weight:800;color:#E04040;margin-left:2px}
+.wonTag{font-size:10px;font-weight:800;color:#22C55E;margin-left:2px;animation:pop .3s}
+
+/* CALC ROWS */
+.myCalc{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.sideCalc{display:flex;flex-direction:column;gap:4px}
+.topCalc{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.cRow{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.87);border-radius:10px;padding:5px 7px;border:2px solid rgba(255,255,255,.32);transition:border-color .18s}
+.cRow.ok{border-color:#22C55E;background:rgba(210,255,210,.92)}
+.cRow.err{border-color:#E04040;background:rgba(255,210,210,.92);animation:shake .22s}
+@keyframes shake{0%,100%{transform:translateX(0)}33%{transform:translateX(-4px)}66%{transform:translateX(4px)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* number / op / result cells */
+.nC{width:38px;height:36px;border:2px solid #D8C090;border-radius:7px;background:#fff;font-size:15px;font-weight:800;text-align:center;color:#1A1200;font-family:inherit}
+.nC:focus{outline:none;border-color:#F5A623;box-shadow:0 0 0 3px rgba(245,166,35,.18)}
+.nC.bad{border-color:#E04040;box-shadow:0 0 0 3px rgba(224,64,64,.18)}
+.opS{width:36px;height:34px;border:2px solid #C0A8E0;border-radius:7px;background:#fff;font-size:13px;font-weight:700;color:#5020A0;font-family:inherit;cursor:pointer;text-align:center}
+.opS:focus{outline:none;border-color:#7C3AED}
+.eqL{font-size:14px;font-weight:800;color:#8B6A20;padding:0 2px;flex-shrink:0}
+.rC{width:44px;height:36px;border:2px solid #D8C090;border-radius:7px;background:#FFF0C0;font-size:13px;font-weight:800;text-align:center;color:#B87800;font-family:inherit}
+.rC:focus{outline:none;border-color:#F5A623;box-shadow:0 0 0 3px rgba(245,166,35,.18)}
+
+/* SUBMIT BUTTON */
+.subBtn{padding:7px 18px;background:#22C55E;color:#fff;border:none;border-radius:20px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #15803D;transition:all .15s;flex-shrink:0}
+.subBtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.subBtn:active{transform:translateY(1px);box-shadow:none}
+.subBtn:disabled{background:#B0CDB8;box-shadow:none;cursor:default;transform:none;filter:none}
+
+/* error text */
+.errTxt{color:#E04040;font-size:11px;font-weight:800;min-height:15px;text-align:center;padding:1px 4px}
+
+/* mini rows (other players) */
+.mRow{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.7);border-radius:7px;padding:3px 6px}
+.mC{width:20px;height:20px;background:rgba(255,255,255,.85);border:1px solid #D0C080;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#4A3A00}
+.mO{font-size:9px;color:#8B6A20}
+.mEq{font-size:10px;color:#8B6A20}
+.mR{width:26px;height:20px;background:#FFF0C0;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#B87800}
+
+/* CENTER CARD */
+.cCard{background:rgba(255,255,255,.94);border-radius:22px;padding:18px 26px;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.16)}
+.cLbl{font-size:10px;font-weight:800;color:#8B6A20;letter-spacing:2px;margin-bottom:9px}
+.numRow{display:flex;gap:10px;justify-content:center;margin-bottom:7px}
+.nTile{width:56px;height:56px;background:#F5A623;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:32px;color:#fff;box-shadow:0 5px 0 #C27A00}
+.cHint{font-size:11px;color:#8B6A20;margin-bottom:12px}
+.guBtn{width:100%;padding:6px;border:2px solid #D8C090;border-radius:20px;background:transparent;color:#8B6A20;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;transition:.15s}
+.guBtn:hover{background:#FFF0C0;border-color:#F5A623;color:#B87800}
+.guBtn.on{background:#FFE4E4;border-color:#E04040;color:#E04040}
+
+/* ── IN-GAME READY OVERLAY ── */
+.rdyOv{display:none;position:absolute;inset:0;background:rgba(0,0,0,.56);align-items:center;justify-content:center;z-index:60}
+.rdyOv.show{display:flex}
+.rdyCard{background:#fff;border-radius:26px;padding:32px 40px;text-align:center;max-width:400px;width:92%;animation:pop .32s cubic-bezier(.34,1.56,.64,1)}
+.rdyT{font-family:'Fredoka One',cursive;font-size:30px;color:#B87800;margin-bottom:5px}
+.rdyS{color:#8B6A20;font-size:13px;margin-bottom:18px}
+.rdySlots{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.rdySlot{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:11px;border:2px solid #E8D5A0;background:#FFFDF7;transition:.25s}
+.rdySlot.done{border-color:#22C55E;background:#EDFAF7}
+.rsAv{font-size:20px}
+.rsNm{flex:1;font-weight:700;font-size:13px;color:#1A1200;text-align:left}
+.rsBdg{padding:3px 10px;border-radius:14px;font-size:11px;font-weight:800}
+.rsBY{background:#22C55E;color:#fff}
+.rsBN{background:#E8D5A0;color:#8B6A20}
+.rdyMBtn{display:block;width:100%;padding:13px;border:none;border-radius:14px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;transition:all .15s;margin-bottom:7px}
+.rdyGo{background:#F5A623;color:#fff;box-shadow:0 4px 0 #C27A00}
+.rdyGo:hover{filter:brightness(1.08)}
+.rdyWt{background:#E8D5A0;color:#8B6A20;cursor:default;box-shadow:none}
+.rdyOut{background:#FFE4E4;color:#E04040;border:2px solid #F4C0C0}
+.rdyOut:hover{background:#FFD0D0}
+
+/* ── RESULT OVERLAY ── */
+.ovW{display:none;position:absolute;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;z-index:50}
+.ovW.show{display:flex}
+.resCard{background:#fff;border-radius:24px;padding:32px 38px;text-align:center;max-width:360px;width:90%;animation:pop .38s cubic-bezier(.34,1.56,.64,1)}
+.wnBanner{border-radius:14px;padding:12px 18px;margin-bottom:12px}
+.wnMe{background:linear-gradient(135deg,#FFD700,#FFA500)}
+.wnOth{background:linear-gradient(135deg,#A0A0A0,#808080)}
+.wnBig{font-family:'Fredoka One',cursive;font-size:34px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.18);margin-bottom:3px}
+.wnSub{font-size:12px;color:rgba(255,255,255,.9);font-weight:700}
+.resIcon{font-size:44px;margin-bottom:6px}
+.resT{font-family:'Fredoka One',cursive;font-size:24px;color:#B87800;margin-bottom:5px}
+.resSb{color:#8B6A20;font-size:13px;margin-bottom:10px}
+.resSc{display:flex;justify-content:center;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.resSP{padding:5px 13px;border-radius:18px;font-size:12px;font-weight:800}
+.resSW{background:#FFF0C0;color:#B87800;border:2px solid #F5A623}
+.resSL{background:#F5F5F5;color:#888;border:2px solid #DDD}
+.resSol{background:#FFF8ED;border-radius:11px;padding:11px 14px;margin-bottom:10px;font-size:12px;color:#2A1A00;font-weight:700;text-align:left;line-height:2;white-space:pre}
+.resCd{font-family:'Fredoka One',cursive;font-size:20px;color:#F5A623;margin-top:3px}
+
+/* ── LEADERBOARD ── */
+#sLB{background:#FFF8ED;flex-direction:column}
+.lbHdr{background:linear-gradient(135deg,#B87800,#F5A623);padding:28px 20px 20px;text-align:center;color:#fff;flex-shrink:0}
+.lbHdrT{font-family:'Fredoka One',cursive;font-size:36px;margin-bottom:3px}
+.lbRows{flex:1;padding:14px;overflow-y:auto}
+.lbRow{display:flex;align-items:center;gap:11px;padding:11px 14px;background:#fff;border-radius:13px;margin-bottom:7px;border:2px solid transparent;box-shadow:0 2px 8px rgba(150,100,0,.07)}
+.lbRow.r1{border-color:gold}.lbRow.r2{border-color:silver}.lbRow.r3{border-color:#CD7F32}
+.lbRk{font-family:'Fredoka One',cursive;font-size:18px;color:#B8A070;width:30px;text-align:center}
+.lbAv{font-size:20px}
+.lbNm{flex:1;font-weight:800;font-size:14px;color:#1A1200}
+.lbSc{font-family:'Fredoka One',cursive;font-size:22px;color:#B87800}
+
+/* TOAST */
+.toast{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#1A1200;color:#fff;padding:8px 20px;border-radius:18px;font-weight:800;font-size:12px;z-index:200;opacity:0;transition:opacity .22s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="sHome" class="scr on">
+  <div class="hCard">
+    <div class="logo">算<em>24</em>点</div>
+    <div class="logoSub">✦ 多人实时 PVP · 看谁最快 ✦</div>
+    <input class="hi" id="uname" placeholder="输入你的用户名…" maxlength="12">
+    <button class="b bA" onclick="enterLobby()">🌐 在线匹配</button>
+    <button class="b bB" onclick="goOff()">👨‍👩‍👧 线下多人（同设备）</button>
+    <div class="dvd">游戏数据</div>
+    <button class="b bC" onclick="showLB()">🏆 排行榜</button>
+    <p style="margin-top:10px;font-size:10px;color:#B8A070">版本 4.0 · 支持 2-4 人游玩</p>
+  </div>
+</div>
+
+<!-- OFFLINE SETUP -->
+<div id="sOff" class="scr">
+  <div class="oCard">
+    <div class="oT">👨‍👩‍👧 线下多人</div>
+    <div class="oS">输入参与玩家用户名（2-4 人）</div>
+    <div id="oPlayers">
+      <div class="oRow"><div class="oNum">1</div><input class="hi" style="margin:0;flex:1" id="op1" placeholder="玩家 1 用户名" maxlength="12"></div>
+      <div class="oRow"><div class="oNum">2</div><input class="hi" style="margin:0;flex:1" id="op2" placeholder="玩家 2 用户名" maxlength="12"></div>
+    </div>
+    <button class="dBtn" onclick="addOP()">+ 添加玩家（最多 4 人）</button>
+    <button class="b bA" style="margin-bottom:8px" onclick="setupOff()">🎮 进入游戏大厅</button>
+    <button class="b bC" onclick="go('sHome')">← 返回</button>
+  </div>
+</div>
+
+<!-- ONLINE LOBBY -->
+<div id="sLob" class="scr">
+  <div class="lbHead">
+    <div><div style="font-size:10px;color:#8B6A20;font-weight:700">房间号</div><div class="lbCode" id="roomCode">------</div></div>
+    <div style="text-align:right"><div style="font-size:11px;color:#8B6A20">在线演示模式</div><div style="font-size:12px;color:#B87800;font-weight:700">等待玩家加入…</div></div>
+  </div>
+  <div class="lbBody">
+    <div style="background:#FFF0C0;border-radius:9px;padding:9px 13px;font-size:11px;color:#8B6A20;font-weight:700;flex-shrink:0">💡 演示模式：添加模拟玩家体验多人对战</div>
+    <div id="lobSlots"></div>
+    <button class="dBtn" onclick="addSim()">+ 添加模拟玩家</button>
+    <button class="b bA" id="rdyBtn" onclick="toggleLobRdy()" style="margin-bottom:0">✅ 准备</button>
+    <button class="b bB" id="startBtn" style="display:none;margin-bottom:0" onclick="startOnline()">🚀 开始游戏（房主）</button>
+    <button class="b bC" onclick="go('sHome')" style="margin-bottom:0">← 退出房间</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="sGame" class="scr" style="position:relative">
+  <div class="gBar">
+    <div class="gBarMsg" id="gMsg">抢先算出 24 点！</div>
+    <div class="gBarR">
+      <div class="gRound" id="gRound">第 1 局</div>
+      <button class="gSBtn" onclick="showLB()">排行榜</button>
+      <button class="gSBtn" onclick="confirmQuit()">退出</button>
+    </div>
+  </div>
+  <div class="gTable" id="gTable"></div>
+
+  <!-- READY OVERLAY -->
+  <div class="rdyOv" id="rdyOv">
+    <div class="rdyCard">
+      <div class="rdyT" id="rdyT">第 1 局</div>
+      <div class="rdyS" id="rdyS">所有玩家准备好后游戏开始</div>
+      <div class="rdySlots" id="rdySlots"></div>
+      <button class="rdyMBtn rdyGo" id="rdyMBtn" onclick="playerReady()">✅ 我准备好了！</button>
+      <button class="rdyMBtn rdyOut" onclick="confirmQuit()">← 退出房间</button>
+    </div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div class="ovW" id="ovW">
+    <div class="resCard">
+      <div class="wnBanner" id="wnBanner"><div class="wnBig" id="wnBig">🏆 胜利！</div><div class="wnSub" id="wnSub"></div></div>
+      <div class="resIcon" id="resIcon" style="display:none">🤝</div>
+      <div class="resT" id="resT">太棒了！</div>
+      <div class="resSb" id="resSb"></div>
+      <div class="resSc" id="resSc"></div>
+      <div class="resSol" id="resSol" style="display:none"></div>
+      <div class="resCd" id="resCd"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="sLB" class="scr">
+  <div class="lbHdr"><div class="lbHdrT">🏆 排行榜</div><div style="opacity:.85;font-size:12px">总积分排名</div></div>
+  <div class="lbRows" id="lbRows"></div>
+  <div style="padding:14px;flex-shrink:0"><button class="b bC" onclick="go('sHome')">← 返回主页</button></div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   CONSTANTS
+════════════════════════════════════════════ */
+const ANIMALS=['🐼','🐯','🦊','🐸','🐨','🦁','🐺','🦝','🐻','🐮','🐷','🐧','🦋','🐝','🦄','🐙'];
+const OPS=['+','-','×','÷'];
+const SNAMES=['小虎','小花','大狗','小猫','阿毛','小鱼','小兔'];
+
+/* ════════════════════════════════════════════
+   AUDIO  (Web Audio API)
+════════════════════════════════════════════ */
+let _ac=null;
+function getAC(){
+  if(!_ac)_ac=new(window.AudioContext||window.webkitAudioContext)();
+  if(_ac.state==='suspended')_ac.resume();
+  return _ac;
+}
+function tone(freq,type,dur,vol=0.14,t0=0){
+  try{
+    const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,ac.currentTime+t0);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+t0+dur);
+    o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+dur+0.02);
+  }catch(e){}
+}
+function sfxType(){tone(880,'sine',0.05,0.10);}
+function sfxOp(){tone(660,'triangle',0.07,0.12);}
+function sfxErr(){
+  try{const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);o.type='sawtooth';o.frequency.value=110;
+    g.gain.setValueAtTime(0.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.22);
+    o.start(ac.currentTime);o.stop(ac.currentTime+0.25);}catch(e){}
+}
+function sfxOk(){[523,659,784].forEach((f,i)=>tone(f,'sine',0.14,0.12,i*0.08));}
+function sfxRdy(){tone(784,'sine',0.11,0.13);tone(1047,'sine',0.13,0.13,0.12);}
+function sfxWin(){
+  [{f:523,t:0},{f:659,t:.1},{f:784,t:.2},{f:1047,t:.3,d:.4},{f:880,t:.46},{f:1047,t:.58,d:.48}]
+    .forEach(({f,t,d=.18})=>tone(f,'sine',d,0.18,t));
+}
+function sfxLose(){[{f:440,t:0},{f:349,t:.18},{f:294,t:.36}].forEach(({f,t})=>tone(f,'sine',0.24,0.13,t));}
+
+/* ════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════ */
+let G={
+  players:[],   // {id,name,av,score,isMe,ready,gaveUp,won}
+  nums:[],      // [a,b,c,d]
+  sols:[],
+  round:1,
+  over:false,
+  inRdy:false,
+};
+let LB=JSON.parse(localStorage.getItem('lb24v4')||'[]');
+let simIdx=0,cdIv=null,rdyIv=null;
+
+/* ════════════════════════════════════════════
+   UTILS
+════════════════════════════════════════════ */
+function go(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
+function toast(msg){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+function rnd(){return Math.floor(Math.random()*9)+1;}
+function randAv(){return ANIMALS[Math.floor(Math.random()*ANIMALS.length)];}
+function fmtN(n){if(n==null)return'?';const r=Math.round(n*10000)/10000;return Number.isInteger(r)?r:parseFloat(r.toFixed(4));}
+function eq(a,b){return Math.abs(a-b)<0.001;}
+
+/* ════════════════════════════════════════════
+   24-POINT SOLVER
+════════════════════════════════════════════ */
+function applyOp(a,op,b){
+  if(a==null||b==null)return null;
+  if(op==='+')return a+b;if(op==='-')return a-b;if(op==='×')return a*b;
+  if(op==='÷'){if(Math.abs(b)<1e-9)return null;return a/b;}return null;
+}
+function perms(a){if(a.length<=1)return[[...a]];const r=[];a.forEach((v,i)=>perms(a.filter((_,j)=>j!==i)).forEach(p=>r.push([v,...p])));return r;}
+function solve24(ns){
+  const res=[];const oc=[];OPS.forEach(o1=>OPS.forEach(o2=>OPS.forEach(o3=>oc.push([o1,o2,o3]))));
+  for(const p of perms(ns))for(const ops of oc){
+    const ss=[
+      ()=>applyOp(applyOp(applyOp(p[0],ops[0],p[1]),ops[1],p[2]),ops[2],p[3]),
+      ()=>applyOp(applyOp(p[0],ops[0],applyOp(p[1],ops[1],p[2])),ops[2],p[3]),
+      ()=>applyOp(applyOp(p[0],ops[0],p[1]),ops[2],applyOp(p[2],ops[1],p[3])),
+      ()=>applyOp(p[0],ops[0],applyOp(applyOp(p[1],ops[1],p[2]),ops[2],p[3])),
+      ()=>applyOp(p[0],ops[0],applyOp(p[1],ops[1],applyOp(p[2],ops[2],p[3]))),
+    ];
+    for(const s of ss){try{const v=s();if(v!=null&&Math.abs(v-24)<.001&&res.length<8){const sol=mkSol(p,ops);if(sol)res.push(sol);}}catch(e){}}
+  }
+  return res;
+}
+function mkSol(p,ops){
+  const r1=applyOp(p[0],ops[0],p[1]);if(r1==null||!isFinite(r1))return null;
+  const r2=applyOp(r1,ops[1],p[2]);if(r2==null||!isFinite(r2))return null;
+  const r3=applyOp(r2,ops[2],p[3]);if(r3==null||!eq(r3,24))return null;
+  return{rows:[{a:p[0],op:ops[0],b:p[1],res:r1},{a:r1,op:ops[1],b:p[2],res:r2},{a:r2,op:ops[2],b:p[3],res:24}]};
+}
+function genNums(){
+  for(let i=0;i<9999;i++){const ns=[rnd(),rnd(),rnd(),rnd()];const s=solve24(ns);if(s.length)return{nums:ns,sols:s};}
+  return{nums:[1,2,3,4],sols:solve24([1,2,3,4])};
+}
+
+/* ════════════════════════════════════════════
+   VALIDATION ENGINE
+   ─────────────────────────────────────────
+   Row 0: both cells ∈ G.nums (original abcd)
+   Row 1: both cells ∈ G.nums ∪ {result of row 0}
+   Row 2: both cells ∈ G.nums ∪ {result of row 0} ∪ {result of row 1}
+
+   WIN:
+   • Each of the 4 original numbers consumed exactly once
+     (a cell whose value equals a prior row result is a "carry", not a fresh original)
+   • All 3 rows individually correct
+   • Row 2 result = 24
+════════════════════════════════════════════ */
+function numIn(n,list){return list.some(x=>eq(x,n));}
+
+function getAvail(pid,ri){
+  const av=[...G.nums];
+  for(let r=0;r<ri;r++){const res=rowResult(pid,r);if(res!=null)av.push(res);}
+  return av;
+}
+
+function rowResult(pid,ri){
+  const a=parseN(document.getElementById(`n_${pid}_${ri}_0`)?.value);
+  const op=document.getElementById(`op_${pid}_${ri}`)?.value;
+  const b=parseN(document.getElementById(`n_${pid}_${ri}_1`)?.value);
+  if(a==null||b==null)return null;
+  return applyOp(a,op,b);
+}
+
+function parseN(s){const v=parseFloat(s);return isNaN(v)?null:v;}
+
+/* Style a cell: '' = reset, 'ok' = green, 'bad' = red */
+function cellSt(el,st){
+  if(!el)return;
+  el.classList.remove('bad');
+  el.style.borderColor='';el.style.boxShadow='';
+  if(st==='bad'){el.classList.add('bad');}
+  else if(st==='ok'){el.style.borderColor='#22C55E';el.style.boxShadow='0 0 0 3px rgba(34,197,94,.15)';}
+}
+
+/* Real-time cell check on input */
+function onNum(pid,ri){
+  if(G.over||G.inRdy)return;
+  sfxType();
+  const avail=getAvail(pid,ri);
+  const el0=document.getElementById(`n_${pid}_${ri}_0`);
+  const el1=document.getElementById(`n_${pid}_${ri}_1`);
+  const a=parseN(el0?.value);
+  const b=parseN(el1?.value);
+  let bad=false;
+
+  if(a!=null){
+    if(!numIn(a,avail)){cellSt(el0,'bad');setErr(pid,`第${ri+1}行：${a} 不在可用数字中`);sfxErr();bad=true;}
+    else cellSt(el0,'');
+  } else cellSt(el0,'');
+
+  if(b!=null&&!bad){
+    if(!numIn(b,avail)){cellSt(el1,'bad');setErr(pid,`第${ri+1}行：${b} 不在可用数字中`);sfxErr();bad=true;}
+    else cellSt(el1,'');
+  } else if(b==null)cellSt(el1,'');
+
+  if(!bad)setErr(pid,'');
+
+  // Auto-compute result if both cells valid
+  if(a!=null&&b!=null&&!bad){
+    const op=document.getElementById(`op_${pid}_${ri}`)?.value;
+    const res=applyOp(a,op,b);
+    const rEl=document.getElementById(`res_${pid}_${ri}`);
+    if(res!=null&&rEl){rEl.value=fmtN(res);validateRow(pid,ri);}
+  }
+  updateSubmitBtn(pid);
+}
+
+function onOp(pid,ri){
+  if(G.over||G.inRdy)return;
+  sfxOp();
+  const a=parseN(document.getElementById(`n_${pid}_${ri}_0`)?.value);
+  const b=parseN(document.getElementById(`n_${pid}_${ri}_1`)?.value);
+  const op=document.getElementById(`op_${pid}_${ri}`)?.value;
+  const avail=getAvail(pid,ri);
+  if(a!=null&&b!=null&&numIn(a,avail)&&numIn(b,avail)){
+    const res=applyOp(a,op,b);
+    const rEl=document.getElementById(`res_${pid}_${ri}`);
+    if(res!=null&&rEl){rEl.value=fmtN(res);validateRow(pid,ri);}
+  }
+  updateSubmitBtn(pid);
+}
+
+function onRes(pid,ri){
+  if(G.over||G.inRdy)return;
+  sfxType();
+  validateRow(pid,ri);
+  updateSubmitBtn(pid);
+}
+
+/* Validate one row. Returns true if row is fully correct. */
+function validateRow(pid,ri){
+  const cr=document.getElementById(`cr_${pid}_${ri}`);if(!cr)return false;
+  const a=parseN(document.getElementById(`n_${pid}_${ri}_0`)?.value);
+  const op=document.getElementById(`op_${pid}_${ri}`)?.value;
+  const b=parseN(document.getElementById(`n_${pid}_${ri}_1`)?.value);
+  const res=parseN(document.getElementById(`res_${pid}_${ri}`)?.value);
+  const el0=document.getElementById(`n_${pid}_${ri}_0`);
+  const el1=document.getElementById(`n_${pid}_${ri}_1`);
+
+  // Incomplete → neutral
+  if(a==null||b==null||res==null){cr.className='cRow';return false;}
+
+  const avail=getAvail(pid,ri);
+
+  if(!numIn(a,avail)){
+    cellSt(el0,'bad');setErr(pid,`第${ri+1}行：${a} 不在可用数字中`);
+    cr.className='cRow err';return false;
+  }
+  cellSt(el0,'');
+  if(!numIn(b,avail)){
+    cellSt(el1,'bad');setErr(pid,`第${ri+1}行：${b} 不在可用数字中`);
+    cr.className='cRow err';return false;
+  }
+  cellSt(el1,'');
+
+  const exp=applyOp(a,op,b);
+  if(exp==null||!eq(exp,res)){
+    setErr(pid,`第${ri+1}行：${a}${op}${b} ≠ ${res}，计算不正确`);
+    cr.className='cRow err';return false;
+  }
+  cr.className='cRow ok';setErr(pid,'');return true;
+}
+
+/*
+  Check win condition WITHOUT triggering it.
+  Returns {ok:bool, err:string}
+  Tracks which cells consume original numbers vs carry-forwards.
+*/
+function checkWinLogic(pid){
+  // All 3 rows must be valid
+  for(let r=0;r<3;r++)if(!validateRow(pid,r))return{ok:false,err:'请先确保三行都正确'};
+
+  // Row 2 result must be 24
+  const fin=parseN(document.getElementById(`res_${pid}_2`)?.value);
+  if(fin==null||!eq(fin,24))return{ok:false,err:'最后结果必须是 24'};
+
+  // Compute intermediate results
+  const res0=rowResult(pid,0);
+  const res1=rowResult(pid,1);
+
+  // For each row, carry pool = results of prior rows
+  const carryPools=[
+    [],
+    res0!=null?[res0]:[],
+    [res0,res1].filter(x=>x!=null),
+  ];
+
+  const origUsed=[];
+  for(let r=0;r<3;r++){
+    const vals=[
+      parseN(document.getElementById(`n_${pid}_${r}_0`)?.value),
+      parseN(document.getElementById(`n_${pid}_${r}_1`)?.value),
+    ];
+    if(vals.some(x=>x==null))return{ok:false,err:'请填写所有格子'};
+    const pool=[...carryPools[r]];
+    for(const v of vals){
+      const ci=pool.findIndex(c=>eq(c,v));
+      if(ci!==-1)pool.splice(ci,1);  // consumed as carry
+      else origUsed.push(v);          // counts as an original number
+    }
+  }
+
+  // origUsed must exactly match G.nums
+  const us=origUsed.map(x=>Math.round(x*10000)/10000).sort((a,b)=>a-b);
+  const os=[...G.nums].sort((a,b)=>a-b);
+  if(us.length!==os.length||!us.every((v,i)=>eq(v,os[i]))){
+    return{ok:false,err:'必须且只能使用 abcd 四个数字各一次！'};
+  }
+  return{ok:true,err:''};
+}
+
+/* Enable/disable submit button based on current state */
+function updateSubmitBtn(pid){
+  const btn=document.getElementById(`subBtn_${pid}`);
+  if(!btn)return;
+  // Check if all 3 rows are green and result=24
+  const allOk=[0,1,2].every(r=>document.getElementById(`cr_${pid}_${r}`)?.className==='cRow ok');
+  const fin=parseN(document.getElementById(`res_${pid}_2`)?.value);
+  btn.disabled=!(allOk&&fin!=null&&eq(fin,24));
+}
+
+/* Player clicks submit */
+function onSubmit(pid){
+  if(G.over||G.inRdy)return;
+  sfxType();
+  const {ok,err}=checkWinLogic(pid);
+  if(!ok){sfxErr();setErr(pid,err||'答案有误，请检查');return;}
+  // Valid! Trigger win
+  win([pid]);
+}
+
+function setErr(pid,msg){const el=document.getElementById(`err_${pid}`);if(el)el.textContent=msg;}
+
+/* ════════════════════════════════════════════
+   HOME
+════════════════════════════════════════════ */
+function enterLobby(){
+  const u=document.getElementById('uname').value.trim();
+  if(!u){toast('请先输入用户名！');return;}
+  G.players=[{id:'p0',name:u,av:randAv(),score:0,isMe:true,ready:false,gaveUp:false,won:false}];
+  document.getElementById('roomCode').textContent=Math.random().toString(36).substr(2,6).toUpperCase();
+  renderLobby();go('sLob');
+}
+function goOff(){
+  const u=document.getElementById('uname').value.trim();
+  if(u)document.getElementById('op1').value=u;
+  go('sOff');
+}
+
+/* ════════════════════════════════════════════
+   OFFLINE SETUP
+════════════════════════════════════════════ */
+function addOP(){
+  const c=document.querySelectorAll('#oPlayers .oRow').length;
+  if(c>=4){toast('最多 4 名玩家');return;}
+  const n=c+1;const d=document.createElement('div');d.className='oRow';
+  d.innerHTML=`<div class="oNum">${n}</div><input class="hi" style="margin:0;flex:1" id="op${n}" placeholder="玩家 ${n} 用户名" maxlength="12">`;
+  document.getElementById('oPlayers').appendChild(d);
+}
+function setupOff(){
+  const names=[...document.querySelectorAll('#oPlayers .oRow input')].map(i=>i.value.trim()).filter(Boolean);
+  if(names.length<2){toast('至少需要 2 名玩家');return;}
+  G.round=1;
+  G.players=names.map((name,i)=>({id:'p'+i,name,av:randAv(),score:0,isMe:i===0,ready:false,gaveUp:false,won:false}));
+  go('sGame');renderSkel();enterRdy('第 1 局 · 所有玩家准备好后开始');
+}
+
+/* ════════════════════════════════════════════
+   ONLINE LOBBY
+════════════════════════════════════════════ */
+function addSim(){
+  if(G.players.length>=4){toast('最多 4 名玩家');return;}
+  G.players.push({id:'p'+G.players.length,name:SNAMES[simIdx++%SNAMES.length],av:randAv(),score:0,isMe:false,ready:false,gaveUp:false,won:false});
+  renderLobby();
+}
+function toggleLobRdy(){
+  const me=G.players.find(p=>p.isMe);me.ready=!me.ready;
+  document.getElementById('rdyBtn').textContent=me.ready?'❌ 取消准备':'✅ 准备';
+  G.players.filter(p=>!p.isMe).forEach(p=>p.ready=Math.random()>.3);
+  renderLobby();
+  const ok=G.players.length>=2&&G.players.every(p=>p.ready);
+  document.getElementById('startBtn').style.display=(G.players[0]?.isMe&&ok)?'block':'none';
+  if(ok)toast('所有玩家已准备！房主可以开始');
+}
+function startOnline(){
+  G.round=1;G.players.forEach(p=>{p.ready=false;p.gaveUp=false;p.won=false;});
+  go('sGame');renderSkel();enterRdy('第 1 局 · 所有玩家准备好后开始');
+}
+function renderLobby(){
+  const pos=['下方（你）','右方','上方','左方'];
+  document.getElementById('lobSlots').innerHTML=
+    G.players.map((p,i)=>`<div class="lSlot ${p.isMe?'me':'sim'}">
+      <div class="lAv">${p.av}</div>
+      <div class="lInf"><div class="lNm">${p.name}${p.isMe?' (你)':''}</div><div class="lPo">座位：${pos[i]||'—'}</div></div>
+      <span class="badge ${p.ready?'bdgG':'bdgN'}">${p.ready?'已准备':'等待中'}</span>
+      <span class="scB">${p.score}分</span>
+    </div>`).join('')+
+    (G.players.length<4?'<div class="lSlot emp" style="justify-content:center">空位（等待加入）</div>'.repeat(4-G.players.length):'');
+}
+
+/* ════════════════════════════════════════════
+   READY PHASE
+════════════════════════════════════════════ */
+function enterRdy(sub){
+  G.inRdy=true;G.over=false;
+  G.players.forEach(p=>{p.ready=false;p.gaveUp=false;p.won=false;});
+  document.getElementById('rdyT').textContent=`第 ${G.round} 局`;
+  document.getElementById('rdyS').textContent=sub||'所有玩家准备好后游戏开始';
+  const mb=document.getElementById('rdyMBtn');mb.textContent='✅ 我准备好了！';mb.className='rdyMBtn rdyGo';
+  renderRdySlots();
+  document.getElementById('rdyOv').classList.add('show');
+  document.getElementById('ovW').classList.remove('show');
+  document.getElementById('gRound').textContent=`第 ${G.round} 局`;
+}
+function renderRdySlots(){
+  document.getElementById('rdySlots').innerHTML=G.players.map(p=>`
+    <div class="rdySlot ${p.ready?'done':''}" id="rs_${p.id}">
+      <div class="rsAv">${p.av}</div>
+      <div class="rsNm">${p.name}${p.isMe?' (你)':''}</div>
+      <span class="rsBdg ${p.ready?'rsBY':'rsBN'}">${p.ready?'✔ 已准备':'等待中…'}</span>
+    </div>`).join('');
+}
+function playerReady(){
+  const me=G.players.find(p=>p.isMe);if(!me)return;
+  if(me.ready){
+    me.ready=false;
+    const mb=document.getElementById('rdyMBtn');mb.textContent='✅ 我准备好了！';mb.className='rdyMBtn rdyGo';
+    renderRdySlots();return;
+  }
+  me.ready=true;sfxRdy();
+  const mb=document.getElementById('rdyMBtn');mb.textContent='⏳ 等待其他玩家…';mb.className='rdyMBtn rdyWt';
+  renderRdySlots();
+  // Simulate others readying
+  if(rdyIv)clearInterval(rdyIv);
+  G.players.filter(p=>!p.isMe).forEach((p,i)=>{
+    setTimeout(()=>{
+      if(!G.inRdy)return;
+      p.ready=true;renderRdySlots();sfxRdy();
+      if(G.players.every(q=>q.ready))beginStart();
+    },500+i*700);
+  });
+}
+function beginStart(){
+  if(!G.inRdy)return;
+  document.getElementById('rdyS').textContent='所有人已准备！即将开始…';
+  setTimeout(()=>{
+    if(!G.inRdy)return;
+    document.getElementById('rdyOv').classList.remove('show');
+    G.inRdy=false;G.players.forEach(p=>{p.ready=false;p.gaveUp=false;p.won=false;});
+    startRound();
+  },800);
+}
+
+/* ════════════════════════════════════════════
+   ROUND
+════════════════════════════════════════════ */
+function startRound(){
+  G.over=false;G.players.forEach(p=>{p.gaveUp=false;p.won=false;});
+  const{nums,sols}=genNums();G.nums=nums;G.sols=sols;
+  document.getElementById('gRound').textContent=`第 ${G.round} 局`;
+  document.getElementById('gMsg').textContent='抢先算出 24 点！';
+  document.getElementById('ovW').classList.remove('show');
+  renderTable();
+}
+
+/* ════════════════════════════════════════════
+   TABLE
+════════════════════════════════════════════ */
+function renderSkel(){
+  const P=G.players;
+  const [me,top,right,left]=[P[0],P[1],P[2],P[3]];
+  const sk=(p,pos)=>{
+    const cc=(pos==='left'||pos==='right')?'sideCalc':'topCalc';
+    const rows='<div class="mRow"><div class="mC">?</div><div class="mO">·</div><div class="mC">?</div><div class="mEq">=</div><div class="mR">?</div></div>'.repeat(3);
+    return`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      <div class="${p.isMe?'pH me':'pH'}"><div class="pAv">${p.av}</div><div class="pNm">${p.name}${p.isMe?' (你)':''}</div><div class="pSc">⭐${p.score}</div></div>
+      <div class="${cc}">${rows}</div></div>`;
+  };
+  document.getElementById('gTable').innerHTML=`
+    <div class="zTop">${top?sk(top,'top'):'<div class="emSl">空位</div>'}</div>
+    <div class="zL">${left?sk(left,'left'):'<div class="emSl">空位</div>'}</div>
+    <div class="zC"><div class="cCard">
+      <div class="cLbl">本局数字</div>
+      <div class="numRow">${[1,2,3,4].map(()=>'<div class="nTile" style="background:#D0B070;box-shadow:0 5px 0 #A08040">?</div>').join('')}</div>
+      <div class="cHint">准备后即将开始…</div>
+    </div></div>
+    <div class="zR">${right?sk(right,'right'):'<div class="emSl">空位</div>'}</div>
+    <div class="zBot">${me?sk(me,'bottom'):''}</div>`;
+}
+
+function renderTable(){
+  const P=G.players;
+  const [me,top,right,left]=[P[0],P[1],P[2],P[3]];
+  document.getElementById('gTable').innerHTML=`
+    <div class="zTop">${top?ppHTML(top,'top'):'<div class="emSl">空位</div>'}</div>
+    <div class="zL">${left?ppHTML(left,'left'):'<div class="emSl">空位</div>'}</div>
+    <div class="zC"><div class="cCard">
+      <div class="cLbl">本局数字</div>
+      <div class="numRow">${G.nums.map(n=>`<div class="nTile">${n}</div>`).join('')}</div>
+      <div class="cHint">用加减乘除算出 24</div>
+      <button class="guBtn" id="guBtn" onclick="toggleGiveUp()">🏳 放弃本局</button>
+    </div></div>
+    <div class="zR">${right?ppHTML(right,'right'):'<div class="emSl">空位</div>'}</div>
+    <div class="zBot">${me?ppHTML(me,'bottom'):''}</div>`;
+  // Tab/Enter navigation
+  document.querySelectorAll('.nC,.rC').forEach(el=>{
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key==='Tab'){
+        e.preventDefault();
+        const all=[...document.querySelectorAll('.nC,.opS,.rC')];
+        const i=all.indexOf(e.target);if(i>=0&&i<all.length-1)all[i+1].focus();
+      }
+    });
+  });
+}
+
+function ppHTML(p,pos){
+  const isMe=p.isMe;
+  const hd=`<div class="${isMe?'pH me':'pH'}" id="ph_${p.id}">
+    <div class="pAv">${p.av}</div>
+    <div class="pNm">${p.name}${isMe?' (你)':''}</div>
+    <div class="pSc">⭐${p.score}</div>
+    ${p.gaveUp?'<span class="guTag">🏳已放弃</span>':''}
+    ${p.won?'<span class="wonTag">✅ 已提交！</span>':''}
+  </div>`;
+  if(isMe){
+    const rows=[0,1,2].map(r=>myRowHTML(p,r)).join('');
+    return`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      ${hd}
+      <div class="myCalc">${rows}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+        <div class="errTxt" id="err_${p.id}" style="flex:1"></div>
+        <button class="subBtn" id="subBtn_${p.id}" onclick="onSubmit('${p.id}')" disabled>提交答案</button>
+      </div>
+    </div>`;
+  }
+  const cc=(pos==='left'||pos==='right')?'sideCalc':'topCalc';
+  const rows=[0,1,2].map(r=>`<div class="mRow" id="mr_${p.id}_${r}"><div class="mC">?</div><div class="mO">·</div><div class="mC">?</div><div class="mEq">=</div><div class="mR">?</div></div>`).join('');
+  return`<div style="display:flex;flex-direction:column;align-items:center;gap:5px">${hd}<div class="${cc}">${rows}</div></div>`;
+}
+
+function myRowHTML(p,ri){
+  return`<div class="cRow" id="cr_${p.id}_${ri}">
+    <input class="nC" id="n_${p.id}_${ri}_0" maxlength="8" placeholder="?" oninput="onNum('${p.id}',${ri})">
+    <select class="opS" id="op_${p.id}_${ri}" onchange="onOp('${p.id}',${ri})">
+      <option>+</option><option>-</option><option>×</option><option>÷</option>
+    </select>
+    <input class="nC" id="n_${p.id}_${ri}_1" maxlength="8" placeholder="?" oninput="onNum('${p.id}',${ri})">
+    <span class="eqL">=</span>
+    <input class="rC" id="res_${p.id}_${ri}" maxlength="10" placeholder="结果" oninput="onRes('${p.id}',${ri})">
+  </div>`;
+}
+
+/* ════════════════════════════════════════════
+   WIN / GIVE-UP / QUIT
+════════════════════════════════════════════ */
+function win(pids){
+  G.over=true;
+  const isMeWin=pids.some(id=>G.players.find(p=>p.id===id)?.isMe);
+
+  // Mark winners and update scores
+  pids.forEach(id=>{
+    const p=G.players.find(x=>x.id===id);if(!p)return;
+    p.won=true;
+    p.score+=pids.length===1?2:1;  // sole winner: 2pts; draw: 1pt each
+    // Update header
+    const ph=document.getElementById(`ph_${id}`);
+    if(ph&&!ph.querySelector('.wonTag')){const s=document.createElement('span');s.className='wonTag';s.textContent='✅ 已提交！';ph.appendChild(s);}
+  });
+  saveLB();
+  isMeWin?sfxWin():sfxLose();
+
+  // Disable all my inputs
+  const me=G.players.find(p=>p.isMe);
+  if(me){
+    document.querySelectorAll('.nC,.opS,.rC').forEach(el=>el.disabled=true);
+    const sb=document.getElementById(`subBtn_${me.id}`);if(sb)sb.disabled=true;
+  }
+
+  // Build overlay
+  const winner=G.players.find(p=>p.id===pids[0]);
+  const banner=document.getElementById('wnBanner');
+  banner.className='wnBanner '+(isMeWin?'wnMe':'wnOth');
+  document.getElementById('wnBig').textContent=pids.length>1?'🤝 平局！':isMeWin?'🏆 胜利！':'😔 落败';
+  document.getElementById('wnSub').textContent=
+    pids.length>1?`${pids.map(id=>G.players.find(p=>p.id===id)?.name).join('、')} 同时算出 24！各得 1 分`:
+    isMeWin?`你最先算出了 24！获得 2 分`:`${winner?.name} 先算出了 24 点`;
+  document.getElementById('resIcon').style.display='none';
+  document.getElementById('resT').textContent=isMeWin?'漂亮！':pids.length>1?'势均力敌！':`${winner?.name} 获胜`;
+  document.getElementById('resSb').textContent=isMeWin?'继续保持，下一局自动开始！':'下一局自动开始…';
+  document.getElementById('resSc').innerHTML=G.players.map(p=>
+    `<span class="resSP ${pids.includes(p.id)?'resSW':'resSL'}">${p.av} ${p.name}：${p.score}分${pids.includes(p.id)?' +'+(pids.length===1?2:1):''}</span>`
+  ).join('');
+  document.getElementById('resSol').style.display='none';
+  document.getElementById('ovW').classList.add('show');
+
+  // Auto-advance after 3s (no ready phase needed after normal win)
+  let t=3;if(cdIv)clearInterval(cdIv);
+  const cde=document.getElementById('resCd');cde.textContent=`${t} 秒后自动下一局`;
+  cdIv=setInterval(()=>{
+    t--;cde.textContent=t>0?`${t} 秒后自动下一局`:'加载中…';
+    if(t<=0){clearInterval(cdIv);document.getElementById('ovW').classList.remove('show');G.round++;startRound();}
+  },1000);
+}
+
+function toggleGiveUp(){
+  if(G.over||G.inRdy)return;
+  const me=G.players.find(p=>p.isMe);me.gaveUp=!me.gaveUp;
+  const btn=document.getElementById('guBtn');
+  btn.className=me.gaveUp?'guBtn on':'guBtn';
+  btn.textContent=me.gaveUp?'❌ 取消放弃':'🏳 放弃本局';
+  const ph=document.getElementById(`ph_${me.id}`);
+  if(me.gaveUp){
+    if(ph&&!ph.querySelector('.guTag')){const s=document.createElement('span');s.className='guTag';s.textContent='🏳已放弃';ph.appendChild(s);}
+    setTimeout(()=>{
+      if(G.over)return;
+      G.players.filter(p=>!p.isMe).forEach(p=>{
+        p.gaveUp=Math.random()>.3;
+        if(p.gaveUp){const h=document.getElementById(`ph_${p.id}`);if(h&&!h.querySelector('.guTag')){const s=document.createElement('span');s.className='guTag';s.textContent='🏳已放弃';h.appendChild(s);}}
+      });
+      checkAllGaveUp();
+    },700);
+  } else {const t=ph?.querySelector('.guTag');if(t)t.remove();}
+}
+
+function checkAllGaveUp(){
+  if(!G.players.every(p=>p.gaveUp)||G.over)return;
+  G.over=true;
+  const sol=G.sols[0];let txt='';
+  if(sol){const r=sol.rows;txt=`本局解法：\n行 1：${r[0].a} ${r[0].op} ${r[0].b} = ${fmtN(r[0].res)}\n行 2：${fmtN(r[1].a)} ${r[1].op} ${r[1].b} = ${fmtN(r[1].res)}\n行 3：${fmtN(r[2].a)} ${r[2].op} ${r[2].b} = 24`;}
+
+  document.getElementById('wnBanner').style.display='none';
+  document.getElementById('resIcon').style.display='block';document.getElementById('resIcon').textContent='🤝';
+  document.getElementById('resT').textContent='本局平局';
+  document.getElementById('resSb').textContent='所有玩家放弃，无人得分';
+  document.getElementById('resSc').innerHTML='';
+  const se=document.getElementById('resSol');if(txt){se.style.display='block';se.textContent=txt;}else se.style.display='none';
+  document.getElementById('ovW').classList.add('show');
+
+  let t=5;if(cdIv)clearInterval(cdIv);
+  const cde=document.getElementById('resCd');cde.textContent=`下一局 ${t} 秒后…`;
+  cdIv=setInterval(()=>{
+    t--;cde.textContent=t>0?`下一局 ${t} 秒后…`:'准备中…';
+    if(t<=0){
+      clearInterval(cdIv);document.getElementById('ovW').classList.remove('show');
+      document.getElementById('wnBanner').style.display='';
+      G.round++;renderSkel();enterRdy(`第 ${G.round} 局 · 所有玩家准备好后开始`);
+    }
+  },1000);
+}
+
+function confirmQuit(){
+  if(!confirm('确定退出？本局积分将保留。'))return;
+  if(cdIv)clearInterval(cdIv);if(rdyIv)clearInterval(rdyIv);
+  document.getElementById('rdyOv').classList.remove('show');
+  document.getElementById('ovW').classList.remove('show');
+  G.over=true;G.inRdy=false;go('sHome');
+}
+
+/* ════════════════════════════════════════════
+   LEADERBOARD
+════════════════════════════════════════════ */
+function saveLB(){
+  G.players.forEach(p=>{const ex=LB.find(x=>x.name===p.name);if(ex)ex.score=p.score;else LB.push({name:p.name,av:p.av,score:p.score});});
+  localStorage.setItem('lb24v4',JSON.stringify(LB));
+}
+function showLB(){
+  const s=[...LB].sort((a,b)=>b.score-a.score);
+  document.getElementById('lbRows').innerHTML=s.length
+    ?s.map((p,i)=>`<div class="lbRow ${i===0?'r1':i===1?'r2':i===2?'r3':''}">
+        <div class="lbRk">${i===0?'👑':i+1}</div><div class="lbAv">${p.av||'🎮'}</div>
+        <div class="lbNm">${p.name}</div><div class="lbSc">${p.score}</div>
+        <div style="font-size:11px;color:#8B6A20">分</div>
+      </div>`).join('')
+    :'<div style="text-align:center;color:#8B6A20;padding:2.5rem;font-size:13px">暂无记录，快去玩一局！</div>';
+  go('sLB');
+}
+</script>
+</body>
+</html>
